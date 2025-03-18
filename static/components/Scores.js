@@ -17,6 +17,7 @@ export default {
             </tr>
           </thead>
           <tbody>
+          
             <tr v-for="(u,index) in userscores">
               <td>{{ index+1 }}</td>
               <td>{{ u.subject }}</td>
