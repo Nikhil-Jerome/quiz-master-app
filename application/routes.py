@@ -1,0 +1,457 @@
+from .models import *
+from .database import db
+from flask import current_app as app, jsonify,request,render_template
+from flask_security import auth_required, roles_required,current_user,login_user,roles_accepted
+from werkzeug.security import check_password_hash,generate_password_hash
+from datetime import datetime,time
+
+@app.route('/')
+#@auth_required('token')
+#@roles_required('user')
+def home():
+    return render_template('index.html')
+
+
+@app.route('/api/admin') #admin dashboard
+@auth_required('token')
+@roles_required('admin')
+def admin_home():
+    return jsonify({
+        "message":"admin logged in successfully"
+    })
+    
+
+@app.route('/api/home') #user dashboard
+@auth_required('token')
+@roles_accepted('user','admin')
+def user_home():
+    user= current_user
+    return jsonify({
+        "username":user.name,
+        "email":user.email,
+        "password":user.password
+    })
+
+
+@app.route('/api/login', methods=['POST']) #user/admin login
+def user_login():
+    body = request.get_json()
+    email = body['email']
+    password = body['password']
+
+    if not email:
+        return jsonify({
+            "message":"email is required"
+        }),400
+
+    user = app.security.datastore.find_user(email=email)
+    
+    if user:
+        if check_password_hash(user.password,password):
+            login_user(user)
+            return jsonify({
+                "id":user.id,
+                "username":user.name,
+                "Authentication-token":user.get_auth_token()
+            }),201
+        else:
+            return jsonify({
+                "message":"Incorrect Password"
+            }),401
+
+    else:
+        return jsonify({
+            "message":"user not found"
+        }),402
+
+@app.route('/api/register', methods=['POST']) #user reistration
+def create_user():
+    credentials = request.get_json()
+    if not app.security.datastore.find_user(email=credentials['email']):
+        app.security.datastore.create_user(email=credentials['email'],
+                                       password=generate_password_hash(credentials['password']),name=credentials['name'],
+                                       dob=credentials['dob'],qualification=credentials['qualification'],roles=['user'])
+
+        db.session.commit()
+        return jsonify({
+            "message":"user created successfully"
+        }),201
+
+    return jsonify({
+        "message":"user already exists"
+    }),400
+
+@app.route('/api/subject/create', methods=['POST'] ) #add subject
+@auth_required('token')
+@roles_required('admin')
+def create_subject():
+    body = request.get_json()
+    name = body['name']
+    description = body['description']
+    if Subject.query.filter_by(name=name).first():
+        return jsonify({
+            "message":"subject already exists"
+        }),400
+    
+    else:
+        subject = Subject(name=name,description=description)
+        db.session.add(subject)
+        db.session.commit()
+        return jsonify({
+            "message":"subject added successfully"
+        })
+
+
+@app.route('/api/subject/get', methods=['GET'] ) #get subject
+@auth_required('token')
+@roles_accepted('user','admin')
+def get_subject():
+    sub_json =[]
+    subjects = Subject.query.all()
+    for subject in subjects:
+        json1 = {}
+        json1["id"]=subject.id
+        json1["name"]=subject.name
+        json1["description"]=subject.description
+        sub_json.append(json1)
+
+    if sub_json:
+        return jsonify(sub_json)
+    
+    else:
+        return jsonify({"message":"no subjects found"}),401
+
+
+
+@app.route('/api/subject/update/<int:id>', methods=['POST'] ) #update subject
+@auth_required('token')
+@roles_accepted('admin')
+def update_subject(id):
+    body = request.get_json()
+    name = body['name']
+    description = body['description']
+    subject = Subject.query.get(id)
+    subject.name=name
+    subject.description=description
+    db.session.commit()
+    return jsonify({
+        "message":"subject updated successfully"
+    })
+    
+
+@app.route('/api/subject/delete/<int:id>', methods=['DELETE'] ) #delete subject
+@auth_required('token')
+@roles_accepted('admin')
+def delete_subject(id):
+    subject = Subject.query.get(id)
+    if subject:
+        db.session.delete(subject)
+        db.session.commit()
+        return jsonify({
+            "message":"subject deleted successfully"
+        })
+    else:
+        return jsonify({
+            "message":"subject not found"
+        }),401
+    
+
+
+@app.route('/api/chapter/delete/<int:id>', methods=['DELETE'] ) #delete chapter
+@auth_required('token')
+@roles_accepted('admin')
+def delete_chapter(id):
+    chapter = Chapter.query.get(id)
+    if chapter:
+        db.session.delete(chapter)
+        db.session.commit()
+        return jsonify({
+            "message":"chapter deleted successfully"
+        })
+    else:
+        return jsonify({
+            "message":"chapter not found"
+        }),401
+    
+
+@app.route('/api/subject/<int:id>/create_chapter', methods=['POST'] ) #add chapter
+@auth_required('token')
+@roles_required('admin')
+def create_chapter(id):
+    body = request.get_json()
+    name = body['name']
+    description = body['description']
+    subject_id = id
+    if Chapter.query.filter_by(name=name).first():
+        return jsonify({
+            "message":"chapter already exists"
+        }),400
+    
+    else:
+        chapter = Chapter(name=name,description=description,subject_id=subject_id)
+        db.session.add(chapter)
+        db.session.commit()
+        return jsonify({
+            "message":"chapter added successfully"
+        })
+    
+@app.route('/api/chapter/update/<int:id>', methods=['POST'] ) #update chapter
+@auth_required('token')
+@roles_accepted('admin')
+def update_chapter(id):
+    body = request.get_json()
+    name = body['name']
+    description = body['description']
+    chapter = Chapter.query.get(id)
+    chapter.name=name
+    chapter.description=description
+    db.session.commit()
+    return jsonify({
+        "message":"chapter updated successfully"
+    })
+
+@app.route('/api/subject_all/get', methods=['GET'] ) #get all subjects and chapters
+@auth_required('token')
+@roles_accepted('user','admin')
+def get_subject_all():
+    sub_json_arr =[]
+    subjects = Subject.query.all()
+    for subject in subjects:
+        sub_json = {}
+        sub_json["subject_id"]=subject.id
+        sub_json["subject_name"]=subject.name
+        sub_json["subject_description"]=subject.description
+        sub_json["chapter"]=[]
+        for chapter in subject.chapter:
+            chap_json={}
+            chap_json["chapter_id"]=chapter.id
+            chap_json["chapter_name"]=chapter.name
+            chap_json["chapter_description"]=chapter.description
+            sub_json["chapter"].append(chap_json)
+        sub_json_arr.append(sub_json)
+
+    return jsonify(sub_json_arr)
+    
+@app.route('/api/chapter/create_quiz', methods=['POST'] ) #add chapter
+@auth_required('token')
+@roles_required('admin')
+def create_quiz():
+    body = request.get_json()
+    chapter_id = body['id']
+    date_of_quiz = datetime(int(body['date'][:4]),int(body['date'][5:7]),int(body['date'][8:]))
+    time_duration = time(int(body['time'][:2]),int(body['time'][3:5]) )
+    if Quiz.query.filter_by(chapter_id=chapter_id).first():
+        return jsonify({
+            "message":"quiz for the chapter already exists"
+        }),400
+    
+    else:
+        quiz = Quiz(date_of_quiz=date_of_quiz,time_duration=time_duration,chapter_id=chapter_id)
+        db.session.add(quiz)
+        db.session.commit()
+        return jsonify({
+            "message":"quiz created successfully"
+        })
+
+
+@app.route('/api/quiz_questions/get', methods=['GET'] ) #get chapter title,subject title, quiz info and questions
+@auth_required('token')
+@roles_accepted('admin','user')
+def get_quiz_questions_all():
+    quiz_json_arr =[]
+    quiz = Quiz.query.all()
+    for quiz in quiz:
+        quiz_json = {}
+        quiz_json["quiz_id"]=quiz.id
+        quiz_json["quiz_time"]=quiz.time_duration.isoformat()
+        quiz_json["quiz_date"]=quiz.date_of_quiz.isoformat()
+        quiz_json["title"]= quiz.chapter.name
+        quiz_json["subject_name"]=quiz.chapter.subject.name
+        quiz_json["questions"]=[]
+        quiz_json["question_count"]=0
+        for question in quiz.questions:
+            ques_json={}
+            ques_json["question_id"]=question.id
+            ques_json["questiontitle"]=question.question_title
+            ques_json["question_statement"]=question.question_statement
+            ques_json["option1"]=question.option1
+            ques_json["option2"]=question.option2
+            ques_json["option3"]=question.option3
+            ques_json["option4"]=question.option4
+            ques_json["correct_option"]=question.correct_option
+            quiz_json["question_count"]+=1
+            ques_json["question_no"]=quiz_json["question_count"]
+            quiz_json["questions"].append(ques_json)
+        quiz_json_arr.append(quiz_json)
+
+    return jsonify(quiz_json_arr)
+
+@app.route('/api/updatequiz/<int:id>', methods=['POST'] ) #update quiz
+@auth_required('token')
+@roles_accepted('admin')
+def update_quiz(id):
+    body = request.get_json()
+    date_of_quiz = datetime(int(body['date'][:4]),int(body['date'][5:7]),int(body['date'][8:]))
+    time_duration = time(int(body['time'][:2]),int(body['time'][3:5]) )
+    quiz = Quiz.query.get(id)
+    quiz.date_of_quiz=date_of_quiz
+    quiz.time_duration=time_duration
+    db.session.commit()
+    return jsonify({
+        "message":"quiz updated successfully"
+    })
+
+
+@app.route('/api/quiz/delete/<int:id>', methods=['DELETE'] ) #delete subject
+@auth_required('token')
+@roles_accepted('admin')
+def delete_quiz(id):
+    quiz = Quiz.query.get(id)
+    if quiz:
+        db.session.delete(quiz)
+        db.session.commit()
+        return jsonify({
+            "message":"quiz deleted successfully"
+        })
+    else:
+        return jsonify({
+            "message":"quiz not found"
+        }),401
+    
+
+   
+@app.route('/api/chapter/create_question', methods=['POST'] ) #add question
+@auth_required('token')
+@roles_required('admin')
+def create_question():
+    body = request.get_json()
+    question_title = body['questiontitle']
+    question_statement = body['questionstatement']
+    option1 = body['option1']
+    option2 = body['option2']
+    option3 = body['option3']
+    option4 = body['option4']
+    correct_option = body['correctoption']
+    quiz_id = body['quizid']
+    question = Questions(question_title=question_title,question_statement=question_statement,quiz_id=quiz_id
+                        ,option1=option1,option2=option2,option3=option3,option4=option4,correct_option=correct_option)
+    db.session.add(question)
+    db.session.commit()
+    return jsonify({
+        "message":"quiz created successfully"
+    })
+
+
+@app.route('/api/question/delete/<int:id>', methods=['DELETE'] ) #delete question
+@auth_required('token')
+@roles_accepted('admin')
+def delete_question(id):
+    question = Questions.query.get(id)
+    if question:
+        db.session.delete(question)
+        db.session.commit()
+        return jsonify({
+            "message":"question deleted successfully"
+        })
+    else:
+        return jsonify({
+            "message":"question not found"
+        }),401
+    
+
+
+@app.route('/api/question/get/<int:id>', methods=['GET'] ) #get question
+@auth_required('token')
+@roles_accepted('user','admin')
+def get_question(id):
+    ques={}
+    question = Questions.query.get(id)
+    ques['questionid']=question.id
+    ques['questiontitle']=question.question_title
+    ques['questionstatement']=question.question_statement
+    ques['option1']=question.option1
+    ques['option2']=question.option2
+    ques['option3']=question.option3
+    ques['option4']=question.option4
+    ques['correctoption']=question.correct_option
+    
+
+    if question:
+        return jsonify(ques)
+    
+    else:
+        return jsonify({"message":"no questions found"}),401
+
+
+  
+@app.route('/api/question/update', methods=['POST'] ) #update question
+@auth_required('token')
+@roles_accepted('admin')
+def update_question():
+    body = request.get_json()
+    question = Questions.query.get(body['questionid'])
+    question.question_title=body['questiontitle']
+    question.question_statement=body['questionstatement']
+    question.option1=body['option1']
+    question.option2=body['option2']
+    question.option3=body['option3']
+    question.option4=body['option4']
+    question.correct_option=body['correctoption']
+
+    db.session.commit()
+    return jsonify({
+        "message":"question updated successfully"
+    })
+
+
+@app.route('/api/users/get', methods=['GET'] ) #get all user
+@auth_required('token')
+@roles_accepted('admin')
+def get_users():
+    user_json =[]
+    users = User.query.all()
+    for user in users:
+        json1 = {}
+        json1["email"]=user.email
+        json1["name"]=user.name
+        json1["qualification"]=user.qualification
+        json1["dob"]=user.dob
+        user_json.append(json1)
+
+    return jsonify(user_json)
+
+
+@app.route('/api/add_user_scores', methods=['POST'] ) #add scores for user and quiz
+@auth_required('token')
+@roles_accepted('user','admin')
+def create_userscore():
+    body = request.get_json()
+    user_id = current_user.id
+    quiz_id = body['quiz_id']
+    total_scored = body['score']
+    userscore = Scores(user_id=user_id,quiz_id=quiz_id
+                        ,total_scored=total_scored)
+    db.session.add(userscore)
+    db.session.commit()
+    return jsonify({
+        "message":"Scores added successfully"
+    })
+
+@app.route('/api/users_scores/get', methods=['GET'] ) #get scores of user
+@auth_required('token')
+@roles_accepted('admin','user')
+def get_user_scores():
+    user_json =[]
+    userscore = Scores.query.filter_by(user_id = current_user.id).all()
+    for i in userscore:
+        json1={}
+        quiz = Quiz.query.filter_by(id = i.quiz_id).first()
+        json1["subject"]=quiz.chapter.subject.name
+        json1["chapter"]=quiz.chapter.name
+        json1["score"]=i.total_scored
+        json1["time"]=i.time_stamp_of_attempt
+        json1["count"]=len(quiz.questions)
+        user_json.append(json1)
+
+
+    return jsonify(user_json)

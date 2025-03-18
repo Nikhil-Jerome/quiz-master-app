@@ -1,0 +1,31 @@
+<div class="row border">
+  <div :class="col_value" style="min-height:650px">
+    <div class="card my-2">
+      <div class="card-body">
+        <h3 class="text-center">Quiz Scores</h3>
+        <table class="table" style="table-layout:fixed">
+          <thead>
+            <tr v-if="quiz.length>0">
+              <th>ID </th>
+              <th>No. of questions</th>
+              <th>Date</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(q,index) in quiz">
+              <td>{{ index+1 }}</td>
+              <td>{{ q.question_count }}</td>
+              <td>{{ q.quiz_date }}</td>
+              <td>{{ q.quiz_time }}</td>
+              <td><button class="btn btn-warning btn-sm" @click="viewquiz(q.quiz_id)">View</button>
+                <router-link :to="{name:'userquiz',params:{id: q.quiz_id}}" class="btn btn-success btn-sm"
+                  style="margin-left:5px">Start</router-link>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
