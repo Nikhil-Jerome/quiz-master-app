@@ -4,6 +4,7 @@ from flask import current_app as app, jsonify,request,render_template
 from flask_security import auth_required, roles_required,current_user,login_user,roles_accepted
 from werkzeug.security import check_password_hash,generate_password_hash
 from datetime import datetime,time
+from sqlalchemy import text
 
 @app.route('/')
 #@auth_required('token')
@@ -455,3 +456,81 @@ def get_user_scores():
 
 
     return jsonify(user_json)
+
+
+@app.route('/api/charts/subject_wise/get/<int:id>', methods=['GET'] ) #get user scores for each quiz
+@auth_required('token')
+@roles_accepted('admin','user')
+def get_subjectwise(id):
+    score = Scores.query.filter_by(user_id = current_user.id).filter_by(quiz_id = id).all()
+    arr=[]
+    for i in score:
+        score_dict={}
+        score_dict['name'] = i.quiz.chapter.name
+        score_dict['quiz_id'] = i.quiz_id
+        score_dict['date'] = i.time_stamp_of_attempt
+        score_dict['score'] = i.total_scored
+        arr.append(score_dict)
+    return jsonify(arr)
+
+
+@app.route('/api/charts/quiz_attempt/get', methods=['GET'] ) #get no, of attempts user has for each quiz
+@auth_required('token')
+@roles_accepted('admin','user')
+def get_quiz_attempt():
+    quiz_json ={}
+    score = Scores.query.filter_by(user_id = current_user.id).all()
+    for i in score:
+        if i.quiz.chapter.name not in quiz_json:
+            quiz_json[i.quiz.chapter.name] = 1
+        else:
+            quiz_json[i.quiz.chapter.name] += 1
+
+    return jsonify(quiz_json)
+
+
+@app.route('/api/charts/admin_chart_topper/get', methods=['GET'] ) #get toppers admin
+@auth_required('token')
+@roles_accepted('admin','user')
+def get_toppers():
+
+    arr=[]
+    query=db.session.execute(text("SELECT user_id,quiz_id,max(total_scored) FROM Scores group by quiz_id")).fetchall()
+    for i in query:
+        quiz_json ={}
+        user = User.query.get(i[0])
+        quiz = Quiz.query.get(i[1])
+        quiz_json['user']=user.name
+        quiz_json['chapter']=quiz.chapter.name
+        quiz_json['score']=i[2]
+        arr.append(quiz_json)
+    return jsonify(arr)
+
+@app.route('/api/charts/all_user_quiz_attempt/get', methods=['GET'] ) #get no, of attempts for each quiz
+@auth_required('token')
+@roles_accepted('admin','user')
+def get_all_quiz_attempt():
+    quiz_json ={}
+    score = Scores.query.all()
+    for i in score:
+        if i.quiz.chapter.name not in quiz_json:
+            quiz_json[i.quiz.chapter.name] = 1
+        else:
+            quiz_json[i.quiz.chapter.name] += 1
+
+    return jsonify(quiz_json)
+
+
+
+@app.route('/api/quiz/get', methods=['GET'] ) #get quiz, chapter name details
+@auth_required('token')
+@roles_accepted('admin','user')
+def get_quiz_name():
+    quiz = Quiz.query.all()
+    arr=[]
+    for i in quiz:
+        quiz_json={}
+        quiz_json['name']=i.chapter.name
+        quiz_json['quiz_id']=i.id
+        arr.append(quiz_json)
+    return jsonify(arr)

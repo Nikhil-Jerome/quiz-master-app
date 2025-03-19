@@ -1,81 +1,120 @@
 export default {
     template: `
 <div class="row border">
-    <div class col="col" style="height: 730px;">
-        <div class="border mx-auto mt-5" style="height:550px; width:300px;">
-        <div>
-    <h2 class="text-centere mx-2">Registration Form</h2>
-    <p class='text-danger'>{{message}}</p>
-    <div class="mb-3 mx-2">
-        <label for="email" class="form-label">Email address</label>
-        <input type="email" class="form-control" id="email" aria-describedby="emailHelp"  v-model="formData.email">
-    </div>
-    <div class="mb-3 mx-2">
-        <label for="password" class="form-label">Password</label>
-        <input type="password" class="form-control" id="password"  v-model="formData.password">
-    </div>
-    <div class="mb-3 mx-2">
-        <label for="name" class="form-label">Full Name</label>
-        <input type="text" class="form-control" id="name"  v-model="formData.name">
-    </div>
-    <div class="mb-3 mx-2">
-        <label for="qualification" class="form-label">Qualification</label>
-        <select class="form-select"  id="qualification" v-model="formData.qualification">
-                <option>10th Pass</option>
-                <option>12th Pass</option>
-                <option>Diploma</option>
-                <option>Undergraduate</option>
-                <option>Postgraduate</option>
-                <option>Doctorate</option>
+     <div class="col-6 my-2"   style="min-height:650px">
+     <label for="subject" class="mb-2" form-label><h6> Chapter Name </h6></label>
+       <select class="form-select"  id="chapter" style="width:50%" v-model="quiz_id" @change="selectopt">
+                <div v-for="s in subjectdata">
+                    
+                    <option :value="s.quiz_id">
+                        {{ s.name }}
+                    </option>
+                </div>
         </select>
-    </div>
-    <div class="mb-3 mx-2">
-        <label for="dob" class="form-label">Date of Birth</label>
-        <input type="date" class="form-control" id="dob"  v-model="formData.dob">
-    </div>
-
-    <div>
-        <button class="btn btn-primary mx-2" @click="registeruser">Sign Up</button>
-    </div>
-</div>
+        <div style="margin-top:25%;" >
+        <canvas id="mychart"></canvas>
         </div>
+    </div>
+    <div class="col-6 my-2"   style="min-height:650px">
+        <canvas id="piechart"></canvas>
     </div>
 </div>`,
     data() {
         return {
-            message :"",
-            formData: {
-                email: "",
-                password: "",
-                name:"",
-                qualification:"",
-                dob:""
+            subjectdata:"",
+            attemptdata:"",
+            quiz_id:"",
+            userquiz:"",
+            chartinst:null
             }
-        }
-    },
+        },
     methods: {
-        registeruser() {
-            if (!this.formData.name || !this.formData.password  || !this.formData.email) {
-                alert("All fields are required!");
-                return;
+        selectopt(){
+            if (this.chartinst){
+                this.chartinst.destroy()
             }
-            fetch('/api/register',{
-                method:'POST',
+            fetch(`/api/charts/subject_wise/get/${this.quiz_id}`,{
+                method:'GET',
                 headers:{
-                    "Content-Type":"application/json"
-                },
-                body: JSON.stringify(this.formData)
-            })
-            .then(response => response.json().then(data=> ({status:response.status,data:data})))
-            .then(({status,data})=>{
-                if(status === 201){
-                    alert("user registered successfully")
-                    this.$router.push('/login')
-                } else if(status===400){
-                    this.message=data.message
+                    "Content-Type":"application/json",
+                    "Authentication-token":localStorage.getItem("auth_token")
                 }
             })
-                
+            .then(response => response.json())
+            .then(data => {this.userquiz = data
+                this.createChart()
+            })},
+
+        getattemptwise(){
+            fetch('/api/charts/quiz_attempt/get',{
+                method:'GET',
+                headers:{
+                    "Content-Type":"application/json",
+                    "Authentication-token":localStorage.getItem("auth_token")
+                }
+            })
+            .then(response => response.json())
+            .then(data => {this.attemptdata = data
+                this.createpieChart()
+            })
+        },
+        getsubjectwise(){
+            fetch('/api/quiz/get',{
+                method:'GET',
+                headers:{
+                    "Content-Type":"application/json",
+                    "Authentication-token":localStorage.getItem("auth_token")
+                }
+            })
+            .then(response => response.json())
+            .then(data => {this.subjectdata = data
+
+            })
+        },
+        createChart() {
+            const ctx1 = document.getElementById('mychart')
+  
+            this.chartinst = new Chart(ctx1, {
+                type: 'line', 
+                data: {
+                    labels: this.userquiz.map(item => item.date),
+                    datasets: [{
+                        label: 'Subject wise no. of quizzes available',
+                        data: this.userquiz.map(item => item.score),
+
+                    }]
+                },
+                options: {
+                    stepSize: 1,
+                    responsive: true,
+                    maintainAspectRatio: true
+                }
+            });
+        },
+        createpieChart() {
+            const ctx2 = document.getElementById('piechart')
+  
+            new Chart(ctx2, {
+                type: 'pie', 
+                data: {
+                    labels: Object.keys(this.attemptdata),
+                    datasets: [{
+                        label: 'No. of quizzes attempted per chapter',
+                        data: Object.values(this.attemptdata),
+
+                    }]
+                },
+                options: {
+    
+                    responsive: true,
+                    maintainAspectRatio: true
+                }
+            });
         }
+    },
+    mounted() {
+        this.getsubjectwise(),
+        this.getattemptwise()
+
     }
 }
