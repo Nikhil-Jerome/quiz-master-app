@@ -79,7 +79,7 @@ export default {
                 data: {
                     labels: this.userquiz.map(item => item.date),
                     datasets: [{
-                        label: 'Subject wise no. of quizzes available',
+                        label: 'Total Score',
                         data: this.userquiz.map(item => item.score),
 
                     }]

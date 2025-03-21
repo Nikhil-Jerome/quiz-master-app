@@ -1,7 +1,7 @@
 export default {
     template: `
 <div class="row border">
-  <div :class="col_value" style="min-height:650px">
+  <div  style="min-height:650px">
     <div class="card my-2">
       <div class="card-body">
         <h3 class="text-center">Quiz Scores</h3>
@@ -48,7 +48,7 @@ methods:{
             }
         })
         .then(response => response.json())
-        .then(data => this.userscores = data)
+        .then(data => {this.userscores = data})
     }
 },
 mounted(){

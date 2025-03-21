@@ -21,8 +21,9 @@ export default {
                             <td>{{ q.question_count }}</td>
                             <td>{{ q.quiz_date }}</td>
                             <td>{{ q.quiz_time }}</td>
-                            <td><button class="btn btn-warning btn-sm" @click="viewquiz(q.quiz_id)">View</button>
-                                <router-link :to="{name:'userquiz',params:{id: q.quiz_id}}"  class="btn btn-success btn-sm" style="margin-left:5px">Start</router-link>
+                            <td><button  class="btn btn-warning btn-sm" @click="viewquiz(q.quiz_id)">View</button>
+                                <router-link :to="{name:'userquiz',params:{id: q.quiz_id}}" v-if="checktimer(q)"  class="btn btn-success btn-sm "  style="margin-left:5px">Start</router-link>
+                                <span style="margin-left:4px" v-if="!checktimer(q)">{{msg}} </span>
                             </td>
                         </tr>
                     </tbody>
@@ -53,6 +54,10 @@ export default {
                 <label for="date" class="form-label">Scheduled Date</label>
                 <input type="text" class="form-control" disabled id="date" v-model="disquiz.quiz_date">
             </div>
+              <div class="mb-3 mx-2">
+                <label for="date" class="form-label">End Date</label>
+                <input type="text" class="form-control" disabled id="date" v-model="disquiz.end_date">
+            </div>
             <div class="mb-3 mx-2">
                 <label for="time" class="form-label">Time Duration (hh:mm) </label>
                 <input type="time" class="form-control" disabled id="time" v-model="disquiz.quiz_time">
@@ -68,10 +73,32 @@ data(){
     return{
         quiz:"",
         disquiz:"",
-        col_value:"col-12 my-2"
+        col_value:"col-12 my-2",
+        msg:""
     }
 },
+
 methods:{
+    checktimer(q){
+        const now = new Date().toISOString()
+        const start = new Date(q.quiz_date).toISOString()
+        const end = new Date(q.end_date).toISOString()
+        console.log(now , start , end)
+        console.log((now < start || now > end))
+        if(now < start)
+        {
+            this.msg="quiz has not started"
+            return false
+        }
+        else if(now > end)
+        {
+            this.msg="quiz has expired"
+            return false
+        }
+        else{
+            return true
+        }
+        },
     CloseAddQuestion(){
         this.col_value= "col-12 my-2"
         this.disquiz=""

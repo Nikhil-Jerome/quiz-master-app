@@ -239,15 +239,16 @@ def get_subject_all():
 def create_quiz():
     body = request.get_json()
     chapter_id = body['id']
-    date_of_quiz = datetime(int(body['date'][:4]),int(body['date'][5:7]),int(body['date'][8:]))
-    time_duration = time(int(body['time'][:2]),int(body['time'][3:5]) )
+    date_of_quiz = datetime.strptime(body['date'], "%Y-%m-%dT%H:%M")
+    end_date = datetime.strptime(body['enddate'], "%Y-%m-%dT%H:%M")
+    time_duration = datetime.strptime(body['time'], "%H:%M").time()
     if Quiz.query.filter_by(chapter_id=chapter_id).first():
         return jsonify({
             "message":"quiz for the chapter already exists"
         }),400
     
     else:
-        quiz = Quiz(date_of_quiz=date_of_quiz,time_duration=time_duration,chapter_id=chapter_id)
+        quiz = Quiz(date_of_quiz=date_of_quiz,end_date=end_date,time_duration=time_duration,chapter_id=chapter_id)
         db.session.add(quiz)
         db.session.commit()
         return jsonify({
@@ -266,6 +267,7 @@ def get_quiz_questions_all():
         quiz_json["quiz_id"]=quiz.id
         quiz_json["quiz_time"]=quiz.time_duration.isoformat()
         quiz_json["quiz_date"]=quiz.date_of_quiz.isoformat()
+        quiz_json["end_date"]=quiz.end_date.isoformat()
         quiz_json["title"]= quiz.chapter.name
         quiz_json["subject_name"]=quiz.chapter.subject.name
         quiz_json["questions"]=[]
@@ -292,9 +294,13 @@ def get_quiz_questions_all():
 @roles_accepted('admin')
 def update_quiz(id):
     body = request.get_json()
-    date_of_quiz = datetime(int(body['date'][:4]),int(body['date'][5:7]),int(body['date'][8:]))
-    time_duration = time(int(body['time'][:2]),int(body['time'][3:5]) )
+    date_of_quiz = datetime.strptime(body['date'], "%Y-%m-%dT%H:%M")
+    end_date = datetime.strptime(body['enddate'], "%Y-%m-%dT%H:%M")
+    time_duration = datetime.strptime(body['time'], "%H:%M").time()
+    #date_of_quiz = datetime(int(body['date'][:4]),int(body['date'][5:7]),int(body['date'][8:]))
+    #time_duration = time(int(body['time'][:2]),int(body['time'][3:5]) )
     quiz = Quiz.query.get(id)
+    quiz.end_date=end_date
     quiz.date_of_quiz=date_of_quiz
     quiz.time_duration=time_duration
     db.session.commit()
@@ -430,8 +436,9 @@ def create_userscore():
     user_id = current_user.id
     quiz_id = body['quiz_id']
     total_scored = body['score']
+    time_stamp_of_attempt = datetime.now(timezone("Asia/Kolkata"))
     userscore = Scores(user_id=user_id,quiz_id=quiz_id
-                        ,total_scored=total_scored)
+                        ,total_scored=total_scored,time_stamp_of_attempt=time_stamp_of_attempt)
     db.session.add(userscore)
     db.session.commit()
     return jsonify({
@@ -450,7 +457,7 @@ def get_user_scores():
         json1["subject"]=quiz.chapter.subject.name
         json1["chapter"]=quiz.chapter.name
         json1["score"]=i.total_scored
-        json1["time"]=i.time_stamp_of_attempt
+        json1["time"]=i.time_stamp_of_attempt.strftime("%A, %B %d, %Y, %I:%M %p")
         json1["count"]=len(quiz.questions)
         user_json.append(json1)
 
@@ -468,7 +475,7 @@ def get_subjectwise(id):
         score_dict={}
         score_dict['name'] = i.quiz.chapter.name
         score_dict['quiz_id'] = i.quiz_id
-        score_dict['date'] = i.time_stamp_of_attempt
+        score_dict['date'] = i.time_stamp_of_attempt.strftime("%A, %B %d, %Y, %I:%M %p")
         score_dict['score'] = i.total_scored
         arr.append(score_dict)
     return jsonify(arr)

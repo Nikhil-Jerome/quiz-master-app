@@ -34,7 +34,9 @@ export default {
                 <form class="d-flex" role="search">
                     <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search">
                 </form>
-        
+                <div>
+                Welcome Admin
+                </div>
 
     </nav>
 </div>
@@ -65,6 +67,11 @@ export default {
     </nav>
 </div>
     `,
+    data(){
+        return{
+            user:""
+        }
+    },
     props:['LoggedinVal','Loggedinadmin'],
     emits: ["logout"],
     methods:{
@@ -74,7 +81,6 @@ export default {
             localStorage.removeItem("id")
             this.$emit('logout')
             this.$router.push('/login')
-        }   
+        }
     }
-
 }

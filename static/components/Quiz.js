@@ -53,9 +53,15 @@ export default {
             </div>
             <div class="mb-2 mx-2 my-1">
                 <label for="date" class="form-label">
-                    <h6>Date</h6>
+                    <h6>Quiz Start Date</h6>
                 </label>
-                <input type="date" class="form-control" id="date" v-model="formdata.date">
+                <input type="datetime-local" class="form-control" id="date" v-model="formdata.date">
+            </div>
+            <div class="mb-2 mx-2 my-1">
+                <label for="date" class="form-label">
+                    <h6>Quiz End Date</h6>
+                </label>
+                <input type="datetime-local" class="form-control" id="date" v-model="formdata.enddate">
             </div>
             <div class="mb-2 mx-2 my-1">
                 <label for="time" class="form-label">
@@ -79,9 +85,15 @@ export default {
             </div>
             <div class="mb-2 mx-2 my-1">
                 <label for="date" class="form-label">
-                    <h6>Date</h6>
+                    <h6>Quiz Start Date</h6>
                 </label>
-                <input type="date" class="form-control" id="date" v-model="formdataquiz.date">
+                <input type="datetime-local" class="form-control" id="date" v-model="formdataquiz.date">
+            </div>
+            <div class="mb-2 mx-2 my-1">
+                <label for="date" class="form-label">
+                    <h6>Quiz End Date</h6>
+                </label>
+                <input type="datetime-local" class="form-control" id="date" v-model="formdataquiz.enddate">
             </div>
             <div class="mb-2 mx-2 my-1">
                 <label for="time" class="form-label">
@@ -238,12 +250,14 @@ data(){
         formdata:{
             id:"",
             date:"",
+            enddate:"",
             time:""
         },
         formdataquiz:{
             name:"",
             quizid:"",
             date:"",
+            enddate:"",
             time:""
         },
         formdataquestion:{
