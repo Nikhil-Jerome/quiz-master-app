@@ -1,7 +1,7 @@
 export default {
     template: `
-<div class col="col" style="height: 630px;">
-<div class="  mt-5" style=" display: flex; justify-content: space-between;">
+<div class col="col" v-if='status' style="height: 630px;">
+<div class="  mt-5"  style=" display: flex; justify-content: space-between;">
 Q.no {{currentquestion.question_no}}/{{quiz.question_count}} 
 <div style=" display: flex; justify-content: space-between;">
 Timer: {{ hour }}h {{ min }}m {{ sec }}s
@@ -56,6 +56,7 @@ Timer: {{ hour }}h {{ min }}m {{ sec }}s
             totaltime:"",
             displaytime:5,
             displaycount:"",
+            status:"",
             formdata:{
                 score:0,
                 quiz_id:this.$route.params.id
@@ -77,6 +78,27 @@ Timer: {{ hour }}h {{ min }}m {{ sec }}s
         }
       },
     methods: {
+        checktimer(q){
+            const now = new Date().toISOString()
+            const start = new Date(q.quiz_date).toISOString()
+            const end = new Date(q.end_date).toISOString()
+            if(now < start)
+            {
+                this.msg="quiz has not started"
+                this.status =  false
+                console.log(this.status)
+            }
+            else if(now > end)
+            {
+                this.msg="quiz has expired"
+                this.status =  false
+                console.log(this.status)
+            }
+            else{
+                this.status =  true
+                console.log(this.status)
+            }
+            },
         submittemp(){
             this.totaltime = 0
         },
@@ -148,6 +170,7 @@ Timer: {{ hour }}h {{ min }}m {{ sec }}s
                 .then(data => {
                     this.quiz = data
                     this.quiz = this.quiz.find(obj => obj.quiz_id == this.$route.params.id)
+                    this.checktimer(this.quiz)
                     this.totaltime = this.quiz.quiz_time.split(":")
                     this.totaltime = (this.totaltime[0]*3600 + this.totaltime[1]*60 + this.totaltime[2]*1)
                     if (this.quiz.question_count > 0) {

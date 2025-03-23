@@ -1,0 +1,5 @@
+sr no,user_id,user_name,quiz_id,quiz_name,no_of_attempts,average %
+1,2,user1,1,test1,7,57.14
+2,2,user1,2,dwq,1,100.0
+3,2,user1,3,wqddwq,2,0.0
+4,3,user2,1,test1,2,100.0

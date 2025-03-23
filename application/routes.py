@@ -1,10 +1,13 @@
 from .models import *
 from .database import db
-from flask import current_app as app, jsonify,request,render_template
+from flask import current_app as app, jsonify,request,render_template, send_from_directory
 from flask_security import auth_required, roles_required,current_user,login_user,roles_accepted
 from werkzeug.security import check_password_hash,generate_password_hash
 from datetime import datetime,time
 from sqlalchemy import text
+from celery.result import AsyncResult
+from .tasks import *
+import time
 
 @app.route('/')
 #@auth_required('token')
@@ -541,3 +544,41 @@ def get_quiz_name():
         quiz_json['quiz_id']=i.id
         arr.append(quiz_json)
     return jsonify(arr)
+
+@app.route('/api/admin_export')
+@auth_required('token')
+@roles_accepted('admin')
+def admin_export_csv():
+    result = admin_csv_report.delay()
+    return jsonify({
+        "id":result.id,
+        "result":result.result
+})
+
+@app.route('/api/csv_results/<id>')
+def csv_results(id):
+    res = AsyncResult(id)
+    while not res.ready():
+        time.sleep(1)
+    return send_from_directory('static',res.result )
+
+
+
+@app.route('/api/user_export')
+@auth_required('token')
+@roles_accepted('user')
+def user_export_csv():
+    result = user_csv_report.delay(current_user.id,current_user.name)
+    return jsonify({
+        "id":result.id,
+        "result":result.result
+})
+
+@app.route('/api/user_csv_report/<id>')
+def user_csv_results(id):
+    res1 = AsyncResult(id)
+    while not res1.ready():
+        time.sleep(1)
+    return send_from_directory('static',res1.result )
+
+

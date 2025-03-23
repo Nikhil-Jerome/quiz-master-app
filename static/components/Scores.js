@@ -1,6 +1,9 @@
 export default {
     template: `
 <div class="row border">
+<div class=" my-2 "  >
+<button  @click="csv_report"  class=" col-12 btn btn-outline-secondary btn-sm">Download Report</button>
+</div>
   <div  style="min-height:650px">
     <div class="card my-2">
       <div class="card-body">
@@ -39,6 +42,19 @@ data(){
     }
 },
 methods:{
+  csv_report(){
+    fetch('/api/user_export',{
+      method:'GET',
+      headers:{
+          "Content-Type":"application/json",
+          "Authentication-token":localStorage.getItem("auth_token")
+      }
+  })
+  .then(response => response.json())
+  .then(data => {
+    window.location.href=`/api/user_csv_report/${data.id}`})
+  },
+ 
     getuserscores(){
         fetch('/api/users_scores/get',{
             method:'GET',

@@ -1,12 +1,15 @@
 export default {
     template: `
 <div class="row border">
+<div class="my-2"  >
+<button @click="csv_report" class=" col-12 btn btn-outline-secondary btn-sm">Download Report</button>
+</div>
      <div class="col-6 my-2"   style="min-height:650px">
      
         <canvas id="topper"></canvas>
     </div>
     <div class="col-6 my-2"   style="min-height:650px">
-    <P>No. of quizzes attempted per chapter</p>
+    No. of quizzes attempted per chapter
         <canvas id="piechart"></canvas>
     </div>
 </div>`,
@@ -17,6 +20,19 @@ export default {
          }
         },
     methods: {
+        csv_report(){
+            fetch('/api/admin_export',{
+              method:'GET',
+              headers:{
+                  "Content-Type":"application/json",
+                  "Authentication-token":localStorage.getItem("auth_token")
+              }
+          })
+          .then(response => response.json())
+          .then(data => {
+            console.log(data)
+            window.location.href=`/api/csv_results/${data.id}`})
+          },
         getttopper(){
             fetch('/api/charts/admin_chart_topper/get',{
                 method:'GET',
