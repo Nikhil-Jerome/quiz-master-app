@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Details for this Month</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+</head>
+<body>
+    <div class="container">
+        <div class="row">
+            <h1 class="text-center mt-2">Quiz Details</h1>
+            <p class="fs-3">Hello {{data['name']}}</p>
+            <p class="fs-5">Please refer to the Quizzes that have been added/not taken</p>
+        </div>
+        <div class="row">
+            <table class="table table-striped mx-2">
+                <thead>
+                    <tr>
+                        <th scope="col">Sr No</th>
+                        <th scope="col">Quiz ID</th>
+                        <th scope="col">Quiz name</th>
+                        <th scope="col">Start Date</th>
+                        <th scope="col">End Date</th>
+                        <th scope="col">Quiz Duration</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in data['quiz_details'] %}
+                    <tr>
+                        <th scope="row">{{loop.index}}</th>
+                        <td>{{t['id']}}</td>
+                        <td>{{t['name']}}</td>
+                        <td>{{t['start_date']}}</td>
+                        <td>{{t['end_date']}}</td>
+                        <td>{{t['time_duration']}}</td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>  
+            </table>
+            <p class="fs-5">
+                Challenge yourself. All the best for your exams.
+            </p>
+        </div>
+        <div class="row">
+            <div class="col-10"></div>
+        </div>
+        <div class="row">
+            <p class="text-center mt-2">
+                Quizz App | &copy; Copyright 2025 | Created at home
+            </p>
+        </div>
+    </div>
+    
+</body>
+</html>

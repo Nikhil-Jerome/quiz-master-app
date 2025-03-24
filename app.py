@@ -5,6 +5,7 @@ from application.config import LocalDevelopmentConfig
 from flask_security import Security, SQLAlchemyUserDatastore
 from werkzeug.security import generate_password_hash
 from application.celery_init import celery_init_app
+from celery.schedules import crontab
 
 def create_app():
     app=Flask(__name__)
@@ -17,6 +18,7 @@ def create_app():
 
 app=create_app()
 celery= celery_init_app(app)
+celery.autodiscover_tasks()
 
 
 
@@ -35,6 +37,16 @@ with app.app_context():
 
 from application.routes import *
 
+@celery.on_after_finalize.connect
+def setup_periodic_tasks(sender, **kwargs):
+    sender.add_periodic_task(
+        crontab(minute='*/1'),
+        monthlyreport.s(),
+    ) 
+    sender.add_periodic_task(
+        crontab(minute='*/2'),
+        dailyreminder.s(),
+    ) 
 
 if __name__=="__main__":
     app.run()
