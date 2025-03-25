@@ -9,6 +9,8 @@ from celery.result import AsyncResult
 from .tasks import *
 import time
 
+cache=app.cache
+
 @app.route('/')
 #@auth_required('token')
 #@roles_required('user')
@@ -262,6 +264,7 @@ def create_quiz():
 @app.route('/api/quiz_questions/get', methods=['GET'] ) #get chapter title,subject title, quiz info and questions
 @auth_required('token')
 @roles_accepted('admin','user')
+@cache.cached(timeout=3, key_prefix='quiz_details')
 def get_quiz_questions_all():
     quiz_json_arr =[]
     quiz = Quiz.query.all()
@@ -581,40 +584,3 @@ def user_csv_results(id):
         time.sleep(1)
     return send_from_directory('static',res1.result )
 
-
-@app.route('/test', methods=['GET'])
-def test():
-    query = text("""
-    WITH scores1 as (
-        select user_id,quiz_id,time_stamp_of_attempt, total_scored, 
-               ROW_NUMBER() OVER (PARTITION BY user_id,quiz_id ORDER BY time_stamp_of_attempt desc) AS rn
-        FROM scores where time_stamp_of_attempt >= DATETIME('now', '-30 days')
-    )
-select user_id,quiz_id,total_scored,RANK() OVER (PARTITION BY quiz_id ORDER BY total_scored DESC) AS rank,time_stamp_of_attempt from scores1 where rn=1
-                 ORDER BY quiz_id, rank 
-""")
-    results = db.session.execute(query).fetchall()
-    
-    user = User.query.all()
-    for user in user[1:]:
-        user_data={}
-        user_data['name']=user.name
-        user_data['email']=user.email
-        user_data['attempts']=len(user.quizzes)
-        user_d=[]
-        for i in results:
-            quiz_details={}
-            if i[0] ==user.id:
-                quiz_details['quiz_id'] = i[1]
-                quiz_details['name'] = Quiz.query.get(i[1]).chapter.name
-                quiz_details['score'] = i[2]
-                quiz_details['rank'] = i[3]
-                quiz_details['date'] = i[4]
-
-                user_d.append(quiz_details)
-        user_data['quiz_details']=user_d
-        #message= format_report('templates/mail.html',user_data)
-        #send_email(user.email,subject=" Monthly Quiz Report - Quiz App",message=message)
-        print(user_data)
-
-    return "monthly report"

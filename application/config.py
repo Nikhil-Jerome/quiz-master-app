@@ -12,3 +12,4 @@ class LocalDevelopmentConfig(Config):
     SECURITY_TOKEN_AUTHENTICATION_HEADER = "Authentication-token"
     WTF_CSRF_CHECK_DEFAULT = False
     SECURITY_CSRF_IGNORE_UNAUTH_ENDPOINTS = True
+    CACHE_TYPE = 'RedisCache'
