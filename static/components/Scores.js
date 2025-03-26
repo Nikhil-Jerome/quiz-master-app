@@ -1,8 +1,11 @@
 export default {
     template: `
 <div class="row border">
-<div class=" my-2 "  >
-<button  @click="csv_report"  class=" col-12 btn btn-outline-secondary btn-sm">Download Report</button>
+<div class=" d-flex justify-content-between"  >
+<button  @click="csv_report"  class=" my-2 col-4 btn btn-outline-secondary btn-sm">Download Report</button>
+                <form class="d-flex col-4 my-2" role="search">
+                    <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search" v-model='search'>
+                </form>
 </div>
   <div  style="min-height:650px">
     <div class="card my-2">
@@ -21,7 +24,7 @@ export default {
           </thead>
           <tbody>
           
-            <tr v-for="(u,index) in userscores">
+            <tr v-for="(u,index) in filtered_scores">
               <td>{{ index+1 }}</td>
               <td>{{ u.subject }}</td>
               <td>{{ u.chapter }}</td>
@@ -38,8 +41,16 @@ export default {
 `,
 data(){
     return{
-        userscores:""
+        userscores:[],
+        search:""
     }
+},
+computed:{
+  filtered_scores(){
+    return this.userscores.filter((item)=>{
+      return item.subject.toLowerCase().match(this.search.toLowerCase()) ||  item.chapter.toLowerCase().match(this.search.toLowerCase()) ||  item.time.toLowerCase().match(this.search.toLowerCase()) 
+    })
+  }
 },
 methods:{
   csv_report(){
@@ -64,7 +75,8 @@ methods:{
             }
         })
         .then(response => response.json())
-        .then(data => {this.userscores = data})
+        .then(data => {this.userscores = data
+        })
     }
 },
 mounted(){

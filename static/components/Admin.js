@@ -1,9 +1,8 @@
 export default {
     template: `
 <div class="row border" >
-    <div class="col-8 my-2"   style="min-height:650px">
-
-            <div v-for="s in subject" class="card my-2">
+    <div class="col-8 my-1"   style="min-height:650px">
+            <div v-for="s in fiter_subject" class="card my-2">
                 <div class="card-body">
                     <h3 class="text-center">{{s.subject_name}}
                         <button @click="DisplaySubUpd(s.subject_id)"
@@ -12,7 +11,7 @@ export default {
                     </h3>
                     <table class="table"  style="table-layout:fixed">
                         <thead >
-                            <tr  v-if="s.chapter.length>0">
+                            <tr  v-if="s.chapter">
                                 <th >Chapter Name</th>
                                 <th>Description</th>
                                 <th>Action</th>
@@ -37,6 +36,11 @@ export default {
 
     </div>
     <div class="col-4 " style="min-height:650px">
+            <div   >
+                <form class="d-flex my-2" role="search">
+                    <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search" v-model='search'>
+                </form>
+    </div>
         <div class="card my-2">
             <h5 class="card-title text-center my-2">Add Subject</h5>
             <div class="mb-2 mx-2 my-1">
@@ -116,12 +120,13 @@ export default {
 `,
 data(){
     return{
-        subject:"",
+        search:"",
+        subject:[],
         userdata:"",
         subid:"",
         chapid:"",
         chapaddid:"",
-        c:"",
+        c:[],
         formdata:{
             name:"",
             description:""
@@ -136,6 +141,28 @@ data(){
         }
     }
 },
+watch:{
+    fiter_subject(newval){
+        console.log(newval)
+    }
+},
+computed:{
+    fiter_subject(){
+        if (this.search=="") {
+            return this.subject;
+          }
+          return this.subject.map((item) => ({
+            ...item,
+            chapter: item.chapter.filter((chap) =>
+              chap.chapter_name.toLowerCase().includes(this.search.toLowerCase()) || item.subject_name.toLowerCase().match(this.search.toLowerCase())
+            )
+          }))
+          .filter((item) => item.chapter.length>0)
+      }
+        }
+
+        
+,
 methods:{
     AddChapter(){
         fetch(`/api/subject/${this.chapaddid}/create_chapter`,{
@@ -261,7 +288,9 @@ methods:{
             }
         })
         .then(response => response.json())
-        .then(data => {this.subject = data})
+        .then(data => {this.subject = data
+
+        })
     }
 
 },

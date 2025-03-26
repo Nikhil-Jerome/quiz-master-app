@@ -2,7 +2,7 @@ export default {
     template: `
     <div class="row border">
     <div class="col-8 my-1" style="min-height:650px">
-    <div v-for="q in question" class="card my-1">
+    <div v-for="q in fiter_question" class="card my-1">
 
                 <div class="card-body">
                     <h3 class="text-center">Quiz ({{q.title}})
@@ -12,7 +12,7 @@ export default {
                     </h3>
                     <table class="table" style="table-layout:fixed">
                         <thead>
-                            <tr v-if="q.questions.length>0">
+                            <tr v-if="q.questions">
                                 <th>Index     </th>
                                 <th>Question Title</th>
                                 <th>Action</th>
@@ -37,6 +37,11 @@ export default {
        
     </div>
     <div class="col-4 " style="min-height:650px">
+    <div>
+                <form class="d-flex my-2" role="search">
+                    <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search" v-model='search'>
+                </form>
+    </div>
         <div class="card my-2" v-if="formdataquestion.quizid==='' &&  formdataupdatequestion.questionid===''" >
             <h5 class="card-title text-center mt-2">New Quiz</h5>
              <p class='text-danger mx-2'>{{msg}}</p>
@@ -242,8 +247,9 @@ export default {
 `,
 data(){
     return{
+        search:"",
         msg:"",
-        question:"",
+        question:[],
         subject:"",
         userdata:"",
         c:"",
@@ -284,6 +290,20 @@ data(){
     }
 },
 
+computed:{
+    fiter_question(){
+        if (this.search=="") {
+            return this.question;
+          }
+          return this.question.map((item) => ({
+            ...item,
+            questions: item.questions.filter((ques) =>
+              ques.questiontitle.toLowerCase().includes(this.search.toLowerCase()) || item.title.toLowerCase().match(this.search.toLowerCase())
+            )
+          }))
+          .filter((item) => item.questions.length>0)
+      }
+},
 methods:{
     UpdateQuestion(){
         fetch(`/api/question/update`,{
