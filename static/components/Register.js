@@ -1,8 +1,8 @@
 export default {
     template: `
-<div class="row border">
+<div class="row ">
     <div class col="col" style="height: 730px;">
-        <div class="border mx-auto mt-5" style="height:550px; width:300px;">
+        <div class=" mx-auto mt-5 bg-light" style="height:550px; width:300px;">
         <div>
     <h2 class="text-centere mx-2">Registration Form</h2>
     <p class='text-danger'>{{message}}</p>

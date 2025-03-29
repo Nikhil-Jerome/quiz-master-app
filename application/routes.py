@@ -136,6 +136,10 @@ def update_subject(id):
     body = request.get_json()
     name = body['name']
     description = body['description']
+    if Subject.query.filter_by(name=name).first():
+        return jsonify({
+            "message":"subject already exists"
+        }),400
     subject = Subject.query.get(id)
     subject.name=name
     subject.description=description
@@ -208,6 +212,10 @@ def update_chapter(id):
     body = request.get_json()
     name = body['name']
     description = body['description']
+    if Chapter.query.filter_by(name=name).first():
+        return jsonify({
+            "message":"chapter already exists"
+        }),400
     chapter = Chapter.query.get(id)
     chapter.name=name
     chapter.description=description
@@ -238,20 +246,29 @@ def get_subject_all():
 
     return jsonify(sub_json_arr)
     
-@app.route('/api/chapter/create_quiz', methods=['POST'] ) #add chapter
+@app.route('/api/chapter/create_quiz', methods=['POST'] ) #add quiz
 @auth_required('token')
 @roles_required('admin')
 def create_quiz():
     body = request.get_json()
     chapter_id = body['id']
-    date_of_quiz = datetime.strptime(body['date'], "%Y-%m-%dT%H:%M")
-    end_date = datetime.strptime(body['enddate'], "%Y-%m-%dT%H:%M")
+    try:
+        date_of_quiz = datetime.strptime(body['date'], "%Y-%m-%dT%H:%M")
+        end_date = datetime.strptime(body['enddate'], "%Y-%m-%dT%H:%M")
+    except:
+        return jsonify({
+            "message":"Invalid date format"
+        })
+
     time_duration = datetime.strptime(body['time'], "%H:%M").time()
     if Quiz.query.filter_by(chapter_id=chapter_id).first():
         return jsonify({
             "message":"quiz for the chapter already exists"
         }),400
-    
+    if end_date<date_of_quiz:
+        return jsonify({
+            "message":"end date cannot be less than start date"
+        }),401
     else:
         quiz = Quiz(date_of_quiz=date_of_quiz,end_date=end_date,time_duration=time_duration,chapter_id=chapter_id)
         db.session.add(quiz)
@@ -300,9 +317,19 @@ def get_quiz_questions_all():
 @roles_accepted('admin')
 def update_quiz(id):
     body = request.get_json()
-    date_of_quiz = datetime.strptime(body['date'], "%Y-%m-%dT%H:%M")
-    end_date = datetime.strptime(body['enddate'], "%Y-%m-%dT%H:%M")
-    time_duration = datetime.strptime(body['time'], "%H:%M").time()
+    print(body)
+    try:
+        date_of_quiz = datetime.strptime(body['date'], "%Y-%m-%dT%H:%M:%S")
+        end_date = datetime.strptime(body['enddate'], "%Y-%m-%dT%H:%M:%S")
+        time_duration = datetime.strptime(body['time'], "%H:%M:%S").time()
+    except:
+        pass
+    try:
+        date_of_quiz = datetime.strptime(body['date'], "%Y-%m-%dT%H:%M")
+        end_date = datetime.strptime(body['enddate'], "%Y-%m-%dT%H:%M")
+        time_duration = datetime.strptime(body['time'], "%H:%M").time()
+    except:
+        return jsonify({"message":"invalid date format"})
     #date_of_quiz = datetime(int(body['date'][:4]),int(body['date'][5:7]),int(body['date'][8:]))
     #time_duration = time(int(body['time'][:2]),int(body['time'][3:5]) )
     quiz = Quiz.query.get(id)

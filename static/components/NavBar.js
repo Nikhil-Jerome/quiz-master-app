@@ -1,7 +1,7 @@
 export default {
     template: `
 
-<div v-if="!LoggedinVal" class="row border">
+<div v-if="!LoggedinVal" class="row ">
 
     <div class="col-10  my-1 fs-3">
         Quizz App
@@ -75,6 +75,7 @@ export default {
             localStorage.removeItem("auth_token")
             localStorage.setItem("loggedin",0)
             localStorage.removeItem("id")
+            localStorage.removeItem("name")
             this.$emit('logout')
             this.$router.push('/login')
         }

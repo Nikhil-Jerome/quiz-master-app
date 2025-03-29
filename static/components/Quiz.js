@@ -1,13 +1,13 @@
 export default {
     template: `
-    <div class="row border">
+    <div class="row ">
     <div class="col-8 my-1" style="min-height:650px">
     <div v-for="q in fiter_question" class="card my-1">
 
                 <div class="card-body">
                     <h3 class="text-center">Quiz ({{q.title}})
                         <button 
-                            class="btn btn-outline-warning btn-sm " @click="DisUpdateQuiz(q.quiz_id,q.title)">Edit</button> <button
+                            class="btn btn-outline-warning btn-sm " @click="DisUpdateQuiz(q.quiz_id,q.title,q.quiz_date,q.end_date,q.quiz_time)">Edit</button> <button
                             class="btn btn-outline-danger btn-sm"  @click="DeleteQuiz(q.quiz_id)">Delete</button>
                     </h3>
                     <table class="table" style="table-layout:fixed">
@@ -39,12 +39,14 @@ export default {
     <div class="col-4 " style="min-height:650px">
     <div>
                 <form class="d-flex my-2" role="search">
-                    <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search" v-model='search'>
+                    <input class="form-control " type="search" placeholder="Search" aria-label="Search" v-model='search'>
                 </form>
     </div>
         <div class="card my-2" v-if="formdataquestion.quizid==='' &&  formdataupdatequestion.questionid===''" >
             <h5 class="card-title text-center mt-2">New Quiz</h5>
-             <p class='text-danger mx-2'>{{msg}}</p>
+            <div v-if ="msg" >
+                <p :class='bgcolor'>{{msg}}</p>
+            </div>
             <div class="mb-2 mx-2 my-1">
                 <label for="subject" class="mb-2" form-label><h6> Chapter Name </h6></label>
                 <select class="form-select"  id="chapter" v-model="formdata.id">
@@ -247,6 +249,7 @@ export default {
 `,
 data(){
     return{
+        status:"",
         search:"",
         msg:"",
         question:[],
@@ -291,6 +294,14 @@ data(){
 },
 
 computed:{
+    bgcolor(){
+        if(this.status==200 || this.status ==201){
+            return 'text-success'
+        }
+        else{
+            return 'text-danger'
+        }
+    },
     fiter_question(){
         if (this.search=="") {
             return this.question;
@@ -337,7 +348,7 @@ methods:{
         .then(response => response.json())
         .then(data => {
             this.formdataupdatequestion = data
-            console.log(this.formdataupdatequestion)
+
 })
     },
     DeleteQuestion(id){
@@ -391,9 +402,14 @@ methods:{
         .then(response => response.json())
         .then(data => this.Getquizquestions())
     },
-    DisUpdateQuiz(id,name){
+    DisUpdateQuiz(id,name,start,end,time){
         this.formdataquiz.quizid=id
         this.formdataquiz.name=name
+        this.formdataquiz.date=start
+        this.formdataquiz.enddate=end
+        this.formdataquiz.time=time
+        console.log(this.formdataquiz)
+        
     },
     UpdateQuiz(){
         fetch(`/api/updatequiz/${this.formdataquiz.quizid}`,{
@@ -422,11 +438,13 @@ methods:{
             },
             body: JSON.stringify(this.formdata)
         })
-        .then(response => response.json())
+        .then(response => {this.status=response.status
+            return response.json()})
         .then(data => { this.msg=data.message
             this.Getquizquestions()
             this.formdata.date=""
-            this.formdata.time=""}
+            this.formdata.time=""
+            this.formdata.enddate=""}
         )
     },
     GetUser(){

@@ -1,11 +1,11 @@
 export default {
     template: `
-<div class="row border">
+<div class="row ">
     <div class col="col" style="height: 670px;">
-        <div class="border mx-auto mt-5" style="height:400px; width:300px;">
-            Landing Page
+            <img src="static/quiz_app.jpg" alt="Home" style="  width: 100%; 
+            height: 100%;">
         </div>
-    </div>
+
 </div>
     `
 }

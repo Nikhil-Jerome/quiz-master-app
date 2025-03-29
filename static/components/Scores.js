@@ -1,10 +1,10 @@
 export default {
     template: `
-<div class="row border">
+<div class="row ">
 <div class=" d-flex justify-content-between"  >
 <button  @click="csv_report"  class=" my-2 col-4 btn btn-outline-secondary btn-sm">Download Report</button>
                 <form class="d-flex col-4 my-2" role="search">
-                    <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search" v-model='search'>
+                    <input class="form-control " type="search" placeholder="Search" aria-label="Search" v-model='search'>
                 </form>
 </div>
   <div  style="min-height:650px">

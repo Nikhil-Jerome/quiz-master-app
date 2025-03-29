@@ -86,17 +86,17 @@ Timer: {{ hour }}h {{ min }}m {{ sec }}s
             {
                 this.msg="quiz has not started"
                 this.status =  false
-                console.log(this.status)
+        
             }
             else if(now > end)
             {
                 this.msg="quiz has expired"
                 this.status =  false
-                console.log(this.status)
+    
             }
             else{
                 this.status =  true
-                console.log(this.status)
+          
             }
             },
         submittemp(){
@@ -149,7 +149,7 @@ Timer: {{ hour }}h {{ min }}m {{ sec }}s
             if (this.choice == this.currentquestion.correct_option && this.click) {
                 this.click=false
                 this.formdata['score']= this.formdata['score']+1
-                console.log(option,this.currentquestion.correct_option, this.formdata['score'])
+
             }
 
         },

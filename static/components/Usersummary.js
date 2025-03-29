@@ -1,9 +1,10 @@
 export default {
     template: `
-<div class="row border">
+<div class="row ">
      <div class="col-6 my-2"   style="min-height:650px">
      <label for="subject" class="mb-2" form-label><h6> Chapter Name </h6></label>
        <select class="form-select"  id="chapter" style="width:50%" v-model="quiz_id" @change="selectopt">
+       
                 <div v-for="s in subjectdata">
                     
                     <option :value="s.quiz_id">

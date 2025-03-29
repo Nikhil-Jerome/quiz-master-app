@@ -1,8 +1,8 @@
 export default {
     template: `
-<div class="row border">
-    <div class col="col" style="height: 670px;">
-        <div class="border mx-auto mt-5" style="height:400px; width:300px;">
+<div class="row ">
+    <div class col="col" style="height: 670px;" >
+        <div class=" mx-auto mt-5  bg-light" style="height:400px; width:300px;" >
             <div>
     <h2 class="text-centere mx-2">Login Form</h2>
     <p class="text-danger mx-2">{{message}}</p>
@@ -45,6 +45,7 @@ export default {
                 alert("user logged in successfully")
                 localStorage.setItem("loggedin",1)
                 localStorage.setItem("auth_token",data["Authentication-token"])
+                localStorage.setItem("name",data["username"])
                 localStorage.setItem("id",data["id"])
                 if(data.id===1){
                     this.$emit('logok')

@@ -1,6 +1,6 @@
 export default {
     template: `
-<div class="row border">
+<div class="row ">
     <div :class="col_value" style="min-height:650px">
         <div class="card my-2">
             <div class="card-body">
@@ -83,8 +83,6 @@ methods:{
         const now = new Date().toISOString()
         const start = new Date(q.quiz_date).toISOString()
         const end = new Date(q.end_date).toISOString()
-        console.log(now , start , end)
-        console.log((now < start || now > end))
         if(now < start)
         {
             this.msg="quiz has not started"

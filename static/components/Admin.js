@@ -1,6 +1,6 @@
 export default {
     template: `
-<div class="row border" >
+<div class="row " >
     <div class="col-8 my-1"   style="min-height:650px">
             <div v-for="s in fiter_subject" class="card my-2">
                 <div class="card-body">
@@ -38,7 +38,7 @@ export default {
     <div class="col-4 " style="min-height:650px">
             <div   >
                 <form class="d-flex my-2" role="search">
-                    <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search" v-model='search'>
+                    <input class="form-control " type="search" placeholder="Search" aria-label="Search" v-model='search'>
                 </form>
     </div>
         <div class="card my-2">
@@ -65,17 +65,20 @@ export default {
                 <label for="name" class="form-label">
                     <h6>Subject Name</h6>
                 </label>
-                <input type="text" class="form-control" id="name" v-model="formdatasubject.name">
+                <input type="text" class="form-control" id="Subject name" v-model="formdatasubject.name">
             </div>
             <div class="mb-2 mx-2 my-1">
                 <label for="description" class="form-label">
                     <h6>Subject Description</h6>
                 </label>
-                <input type="text" class="form-control" id="description" v-model="formdatasubject.description">
+                <input type="text" class="form-control" id="Subject description" v-model="formdatasubject.description">
             </div>
             <div class="mb-2 text-center">
                 <button class="btn btn-outline-warning" @click="UpdateSubject">Update</button>
             </div>
+        </div>
+        <div v-if ="msg" >
+        <p :class='bgcolor'>{{msg}}</p>
         </div>
         <div class="card my-2" v-if="chapid">
             <h5 class="card-title text-center my-2">Update Chapter</h5>
@@ -83,13 +86,13 @@ export default {
                 <label for="name" class="form-label">
                     <h6>Chapter Name</h6>
                 </label>
-                <input type="text" class="form-control" id="name" v-model="formdatachapter.name">
+                <input type="text" class="form-control" id="Chapter name" v-model="formdatachapter.name">
             </div>
             <div class="mb-2 mx-2 my-1">
                 <label for="description" class="form-label">
                     <h6>Chapter Description</h6>
                 </label>
-                <input type="text" class="form-control" id="description" v-model="formdatachapter.description">
+                <input type="text" class="form-control" id="Chapter description" v-model="formdatachapter.description">
             </div>
             <div class="mb-2 text-center">
                 <button class="btn btn-outline-warning" @click="UpdateChapter">Update</button>
@@ -101,13 +104,13 @@ export default {
                 <label for="name" class="form-label">
                     <h6>Chapter Name</h6>
                 </label>
-                <input type="text" class="form-control" id="name" v-model="formdatachapter.name">
+                <input type="text" class="form-control" id="Chapter name" v-model="formdatachapter.name">
             </div>
             <div class="mb-2 mx-2 my-1">
                 <label for="description" class="form-label">
                     <h6>Chapter Description</h6>
                 </label>
-                <input type="text" class="form-control" id="description" v-model="formdatachapter.description">
+                <input type="text" class="form-control" id="Chapter description" v-model="formdatachapter.description">
             </div>
             <div class="mb-2 text-center">
                 <button class="btn btn-outline-success" @click="AddChapter">Save</button>
@@ -120,6 +123,7 @@ export default {
 `,
 data(){
     return{
+        msg:"",
         search:"",
         subject:[],
         userdata:"",
@@ -141,12 +145,16 @@ data(){
         }
     }
 },
-watch:{
-    fiter_subject(newval){
-        console.log(newval)
-    }
-},
+
 computed:{
+    bgcolor(){
+        if(this.status==200 || this.status ==201){
+            return 'text-success'
+        }
+        else{
+            return 'text-danger'
+        }
+    },
     fiter_subject(){
         if (this.search=="") {
             return this.subject;
@@ -173,8 +181,11 @@ methods:{
             },
             body: JSON.stringify(this.formdatachapter)
         })
-        .then(response => response.json())
-        .then(data => {this.GetSubjects()
+        .then(response => {this.status = response.status
+           return response.json()})
+        .then(data => {
+            this.msg=data.message
+            this.GetSubjects()
             this.chapaddid=""
             this.formdatachapter.name=""
             this.formdatachapter.description=""
@@ -204,16 +215,19 @@ methods:{
         .then(data => this.GetSubjects())
     },
     DisplaySubUpd(id){
+        this.msg=""
         this.subid=id
         this.chapid=""
         this.chapaddid=""
     },
     DisplayChapUpd(id){
+        this.msg=""
         this.chapid=id
         this.subid=""
         this.chapaddid=""
     },
     DisplayChapAdd(id){
+        this.msg=""
         this.chapaddid=id
         this.subid=""
         this.chapid=""
@@ -227,8 +241,11 @@ methods:{
             },
             body: JSON.stringify(this.formdatasubject)
         })
-        .then(response => response.json())
-        .then(data => {this.GetSubjects()
+        .then(response => {this.status = response.status
+           return response.json()})
+        .then(data => {
+            this.msg=data.message
+                this.GetSubjects()
                this.subid=""
                this.formdatasubject.name=""
                this.formdatasubject.description=""
@@ -246,8 +263,11 @@ methods:{
             },
             body: JSON.stringify(this.formdatachapter)
         })
-        .then(response => response.json())
-        .then(data => {this.GetSubjects()
+        .then(response => { this.status = response.status
+            return response.json()})
+        .then(data => {
+            this.msg=data.message
+            this.GetSubjects()
                this.chapid=""
                this.formdatachapter.name=""
                this.formdatachapter.description=""
@@ -265,8 +285,10 @@ methods:{
             },
             body: JSON.stringify(this.formdata)
         })
-        .then(response => response.json())
-        .then(data =>{this.GetSubjects()})
+        .then(response => {this.status = response.status
+            return response.json()})
+        .then(data =>{  this.msg=data.message
+            this.GetSubjects()})
     },
     GetUser(){
         fetch('/api/home',{

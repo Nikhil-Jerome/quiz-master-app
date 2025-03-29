@@ -1,6 +1,6 @@
 export default {
     template: `
-<div class="row border">
+<div class="row ">
 <div class="my-2"  >
 <button @click="csv_report" class=" col-12 btn btn-outline-secondary btn-sm">Download Report</button>
 </div>
