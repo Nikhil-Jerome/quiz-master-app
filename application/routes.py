@@ -281,7 +281,6 @@ def create_quiz():
 @app.route('/api/quiz_questions/get', methods=['GET'] ) #get chapter title,subject title, quiz info and questions
 @auth_required('token')
 @roles_accepted('admin','user')
-@cache.cached(timeout=3, key_prefix='quiz_details')
 def get_quiz_questions_all():
     quiz_json_arr =[]
     quiz = Quiz.query.all()
@@ -530,6 +529,7 @@ def get_quiz_attempt():
 
 
 @app.route('/api/charts/admin_chart_topper/get', methods=['GET'] ) #get toppers admin
+@cache.cached(timeout=3, key_prefix='topper')
 @auth_required('token')
 @roles_accepted('admin','user')
 def get_toppers():
@@ -546,7 +546,7 @@ def get_toppers():
         arr.append(quiz_json)
     return jsonify(arr)
 
-@app.route('/api/charts/all_user_quiz_attempt/get', methods=['GET'] ) #get no, of attempts for each quiz
+@app.route('/api/charts/all_user_quiz_attempt/get', methods=['GET'] ) #get no. of attempts for each quiz
 @auth_required('token')
 @roles_accepted('admin','user')
 def get_all_quiz_attempt():
