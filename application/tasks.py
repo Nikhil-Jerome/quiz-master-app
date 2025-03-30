@@ -82,7 +82,6 @@ select user_id,quiz_id,total_scored,RANK() OVER (PARTITION BY quiz_id ORDER BY t
 
     return "monthly report"
 
-
 @shared_task(ignore_results = False, name="admin_csv_report")
 def admin_csv_report():
     arr=[]
@@ -108,9 +107,7 @@ def admin_csv_report():
     
     return csv_file_name
 
-
 @shared_task(ignore_results = False, name="user_csv_report")
-
 def user_csv_report(id,name):
     arr=[]
     score=Scores.query.filter_by(user_id=id).all()

@@ -30,8 +30,19 @@ export default {
           })
           .then(response => response.json())
           .then(data => {
-            console.log(data)
-            window.location.href=`/api/csv_results/${data.id}`})
+            let admin_csv = setInterval(() =>{
+              fetch(`/api/csv_results/${data.id}`)
+              .then (response=>{
+                if (response.ok){
+                  window.location.href=`/api/csv_results/${data.id}`
+                  clearInterval(admin_csv)
+                }
+                else{
+                  console.log("not ready")
+                }
+              })
+            },2000)
+           })
           },
         getttopper(){
             fetch('/api/charts/admin_chart_topper/get',{

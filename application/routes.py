@@ -593,7 +593,6 @@ def csv_results(id):
     return send_from_directory('static',res.result )
 
 
-
 @app.route('/api/user_export') #get user report
 @auth_required('token')
 @roles_accepted('user')
@@ -607,7 +606,6 @@ def user_export_csv():
 @app.route('/api/user_csv_report/<id>')
 def user_csv_results(id):
     res1 = AsyncResult(id)
-    while not res1.ready():
-        time.sleep(1)
-    return send_from_directory('static',res1.result )
-
+    if res1.ready():
+        return send_from_directory('static',res1.result )
+ 
