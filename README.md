@@ -1,7 +1,7 @@
 # quiz-master-app
 this is a project for users to be quizzed on various topics
 # Description
-This is a simple quiz app that allows admin to create quizzes and users to attempt the quizzes It is built with Vue and Python(Flask).
+This is a simple quiz app that allows admin to create quizzes and users to attempt the quizzes. It is built with Vue and Python(Flask).
 
 # Installation
 # Create the python virtual environment:
