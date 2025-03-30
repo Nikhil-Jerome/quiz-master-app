@@ -32,4 +32,4 @@ redis-server
 
 celery -A app.celery beat --loglevel INFO
 
-ps: make sure to enable virtual environment in each terminal .You have completed the setupr for you Quiz Application
+ps: make sure to enable virtual environment in each terminal .You have completed the setup for you Quiz Application
