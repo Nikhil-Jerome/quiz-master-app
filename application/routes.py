@@ -279,6 +279,7 @@ def create_quiz():
 
 
 @app.route('/api/quiz_questions/get', methods=['GET'] ) #get chapter title,subject title, quiz info and questions
+@cache.cached(timeout=3, key_prefix='quiz_details')
 @auth_required('token')
 @roles_accepted('admin','user')
 def get_quiz_questions_all():
@@ -529,7 +530,6 @@ def get_quiz_attempt():
 
 
 @app.route('/api/charts/admin_chart_topper/get', methods=['GET'] ) #get toppers admin
-@cache.cached(timeout=3, key_prefix='topper')
 @auth_required('token')
 @roles_accepted('admin','user')
 def get_toppers():

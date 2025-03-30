@@ -327,6 +327,7 @@ methods:{
         })
         .then(response => response.json())
         .then(data =>{alert(data.message)
+        this.Getquizquestions()
         this.formdataupdatequestion.questionid="",
         this.formdataupdatequestion.questiontitle="",
         this.formdataupdatequestion.questionstatement="",
@@ -422,6 +423,7 @@ methods:{
         })
         .then(response => response.json())
         .then(data => {
+            this.Getquizquestions()
             this.formdataquiz.name=""
             this.formdataquiz.quizid=""
             this.formdataquiz.date=""
