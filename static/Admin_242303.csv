@@ -1,6 +1,0 @@
-sr no,user_id,user_name,quiz_id,quiz_name,no_of_attempts,average marks
-1,2,user1,1,math1,7,1.43
-2,2,user1,2,igh school maths	,5,3.4
-3,3,user2,1,math1,1,0.0
-4,4,user3,1,math1,2,5.0
-5,4,user3,2,igh school maths	,2,2.5
