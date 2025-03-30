@@ -18,7 +18,7 @@ pip install -r requirements.txt
 
 # Run App
 
-pythin3 app.py
+python3 app.py
 
 # for celery jobs, in a new terminal
 
