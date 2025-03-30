@@ -27,7 +27,7 @@ def admin_home():
     })
     
 
-@app.route('/api/home') #user dashboard
+@app.route('/api/home') # get user information
 @auth_required('token')
 @roles_accepted('user','admin')
 def user_home():
@@ -575,7 +575,7 @@ def get_quiz_name():
         arr.append(quiz_json)
     return jsonify(arr)
 
-@app.route('/api/admin_export')
+@app.route('/api/admin_export') #get admin report
 @auth_required('token')
 @roles_accepted('admin')
 def admin_export_csv():
@@ -594,7 +594,7 @@ def csv_results(id):
 
 
 
-@app.route('/api/user_export')
+@app.route('/api/user_export') #get user report
 @auth_required('token')
 @roles_accepted('user')
 def user_export_csv():

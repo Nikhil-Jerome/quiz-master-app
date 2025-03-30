@@ -86,7 +86,7 @@ select user_id,quiz_id,total_scored,RANK() OVER (PARTITION BY quiz_id ORDER BY t
 @shared_task(ignore_results = False, name="admin_csv_report")
 def admin_csv_report():
     arr=[]
-    query=db.session.execute(text("SELECT user_id,quiz_id,round(avg(total_scored)*100,2),count(quiz_id) from Scores group by user_id,quiz_id")).fetchall()
+    query=db.session.execute(text("SELECT user_id,quiz_id,round(avg(total_scored),2),count(quiz_id) from Scores group by user_id,quiz_id")).fetchall()
     for i in query:
         scored={}
         scored['user_id'] = i[0]
@@ -100,7 +100,7 @@ def admin_csv_report():
     with open(f'static/{csv_file_name}','w',newline="") as csvfile:
         sr_no=1
         user_csv = csv.writer(csvfile,delimiter=',')
-        user_csv.writerow(['sr no','user_id','user_name','quiz_id','quiz_name','no_of_attempts','average %'])
+        user_csv.writerow(['sr no','user_id','user_name','quiz_id','quiz_name','no_of_attempts','average marks'])
         for a in arr:
             this_arr = [sr_no,a["user_id"],a["user_name"],a["quiz_id"],a["quiz_name"],a["attempts"],a["avg"]]
             user_csv.writerow(this_arr)
